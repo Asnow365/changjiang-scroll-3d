@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>江行万里 · 长江万里图</title>
+<style>
+:root{--ink:#342e27;--paper:#fff6e4;--song:'Songti SC','STSong','Noto Serif CJK SC',serif}
+*{box-sizing:border-box}html,body{height:100%;overflow:hidden;background:#393732;margin:0;color:var(--paper);font-family:var(--song)}
+canvas,#poster{position:absolute;width:100%;height:100%;inset:0;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}#poster{object-fit:cover;pointer-events:none}
+[hidden]{display:none!important}header,footer{position:absolute;left:0;right:0;display:flex;justify-content:space-between;align-items:center;pointer-events:none}
+header{top:0;align-items:flex-start;padding:clamp(22px,3.4vw,52px);padding-bottom:82px;background:linear-gradient(#271f19b0,transparent)}
+.brand{display:flex;gap:15px;text-shadow:0 1px 12px #26221fc2}
+.brand b{display:grid;place-items:center;font:700 clamp(17px,2vw,26px)/1.15 var(--song);border-radius:4px;background:#983927;box-shadow:0 0 0 2px #f8e8cc6e,inset 0 0 0 2px #ad4229;width:1.52em;height:2.88em;transform:rotate(-2deg)}
+h1{margin:0;font-size:clamp(30px,3.55vw,48px);letter-spacing:.17em;line-height:1.1}
+.brand small{display:block;font-weight:600;font-size:clamp(11px,1.05vw,14px);letter-spacing:.17em;margin-top:.64em}
+button,input,dialog{pointer-events:auto}
+button{background:none;border:0;color:inherit;font:600 15px var(--song);cursor:pointer;white-space:nowrap;padding:0}
+button:focus-visible,input:focus-visible{outline:2px solid #ffba65;outline-offset:3px}
+#bar{display:flex;align-items:center;gap:10px}
+#bar button{border:1px solid #fff6e477;background:#31271cb3;border-radius:20px;font-size:14px;padding:7px 15px}
+footer{bottom:0;padding:120px clamp(24px,3.7vw,60px) max(28px,env(safe-area-inset-bottom));background:linear-gradient(transparent,#181615ee);gap:26px;align-items:flex-end}
+section{width:min(530px,60vw)}
+nav{display:flex;gap:5px;flex-wrap:wrap}
+nav button{padding:11px 17px;border:1px solid #fff6e47d;border-radius:2px;letter-spacing:.1em}
+nav button.on,nav button:hover,#bar button:hover{background:var(--paper);color:var(--ink)}
+.controls{display:flex;align-items:center;gap:17px;margin-bottom:16px}
+#go{display:flex;gap:11px;align-items:center;font-size:18px}
+#go b{display:grid;place-items:center;width:35px;height:35px;border-radius:50%;background:var(--paper);color:var(--ink);font:15px Arial}
+input{flex:1;min-width:30px;cursor:pointer;margin:0;height:3px;accent-color:#edd5a7}
+time{font:13px monospace;white-space:nowrap}.caption{text-align:right;line-height:1.9;letter-spacing:.09em;font-size:13px}
+.caption strong{font-size:24px;display:block}#ready{position:absolute;top:48%;width:100%;text-align:center}
+#ready b{padding:16px 25px;background:#2e261bc9;border:1px solid #efd4b34d;border-radius:4px}
+dialog{background:var(--paper);color:var(--ink);border:0;padding:30px;width:min(88%,510px);line-height:1.72;border-radius:5px}
+dialog::backdrop{background:#001d23a6}dialog button{background:#9c3821;color:white;padding:10px 18px;margin-top:16px}
+dialog h2{margin:0}dialog small{display:block;font:11px/1.5 sans-serif;color:#61655f}
+#reveal{position:absolute;bottom:15px;right:15px;font-size:20px;opacity:.43}
+@media(max-width:920px){.caption{display:none}section{width:100%;max-width:525px}}
+@media(max-width:620px){.brand{gap:9px}.brand small{letter-spacing:.08em}h1{font-size:25px}header{padding:22px 17px 100px}#bar{gap:5px}#bar button{font-size:12px;padding:6px 9px}nav{justify-content:space-between;gap:3px}nav button{font-size:13px;padding:9px 2.35vw;letter-spacing:0}footer{padding:80px 14px max(22px,env(safe-area-inset-bottom))}.controls{gap:10px}#go{font-size:16px}#hide{display:none}}
+@media(max-height:490px){.brand b{font-size:16px}header{padding:15px 21px 33px}h1{font-size:26px}footer{padding:45px 20px 14px}nav button{padding:7px 11px}.controls{margin-bottom:7px}}
+#ports{position:absolute;inset:0;pointer-events:none}
+#ports button{position:absolute;transform:translate(-50%,-100%);margin-top:-14px;padding:4px 8px;background:#342e27e5;border:1px solid #fff2d6a1;color:#fff4da;border-radius:3px;font-size:14px;line-height:1.2;letter-spacing:.1em;box-shadow:0 1px 4px #362a1f42}
+#ports button::before,#ports button::after{content:"";position:absolute;display:block;left:50%;transform:translate(-50%);top:100%;width:1px;height:14px;background:#713924}
+#ports button::after{top:calc(100% + 11px);width:6px;height:6px;background:#a63e26;border:1.5px solid #fff4dc;border-radius:50%}
+#ports button:hover,#ports button:focus-visible{background:#943325}
+#ports button.south{transform:translate(-50%,0);margin-top:14px}
+#ports .south::before{top:-14px}#ports .south::after{top:-18px}
+@media(max-width:850px){#ports button{font-size:12px;padding:4px 5px}#ports .extra{display:none}}
+@media(max-width:540px){#ports .wide{display:none}}
+body:has(header[hidden]) #ports{display:none}
+</style>
+<canvas aria-label="动态水墨山水。拖动环绕，滚轮缩放，Shift 加拖动平移"></canvas>
+<img id="poster" src="data:image/jpeg;base64,@POSTER@" alt="浔阳舟市的货船和码头">
+<div id="ports" hidden aria-label="沿途取景"></div>
+<header><div class="brand"><b>长<br>江</b><div><h1>江行万里</h1><small>长江万里图　/　宜宾至东海</small></div></div>
+<div id="bar"><button id="light">月夜</button><button id="info">导览</button><button id="hide">净景</button></div></header>
+<div id="ready"><b>正在展开长卷…</b></div>
+<footer hidden>
+<section><div class="controls"><button id="go"><b>▶</b><span>沿江游览</span></button><input type="range" min="0" max="300" value="0" step=".05" aria-label="游览进度"><time>0:00 / 5:00</time></div>
+<nav><button data-j="0">舟市</button><button data-j="1">峡口</button><button data-j="2">纤夫</button><button data-j="3">洞庭</button><button data-j="4">京口</button><button data-j="5">全境</button></nav></section>
+<div class="caption"><strong id="scene">浔阳舟市</strong><span>拖动环绕　·　滚轮缩放</span></div>
+</footer>
+<button id="reveal" aria-label="显示工具栏" hidden>◉</button>
+<dialog><h2>江上行旅</h2>
+<p>从宜宾顺江而下，穿过三峡，过洞庭湖口、武汉、九江、镇江，沿崇明岛以南的汊道入海。峡口找一根牵船的长绳，浔阳看铺开的货船与小摊。点「全境」能俯瞰整条路线，图上方为北。点地名就能移到沿江对应位置，再按播放继续向下游走。</p>
+<p>按空格起停游览，数字 1–6 取景，N 切换日景和月色，H 隐藏或显示工具栏。拖动环绕，双指或滚轮缩放，按住 Shift 拖动平移。双击画面也可切换净景。</p>
+<p>地形取自现代地表与常年水体。房屋、人物和树木沿用原画意象，以微缩模型比例重新安排。</p>
+<small>@CREDITS@　河道适当加宽，山势加高。高程与水体数据经过重投影、取样和手工取舍。</small>
+<form method="dialog"><button>回到画中</button></form></dialog>
+<script>
+'use strict';
+const $=s=>document.querySelector(s),canvas=$('canvas'),g=canvas.getContext('webgl2',{antialias:true,alpha:false});
+const series=@TRIP@;
+const stops=[
+ ['浔阳舟市',1077,2.29,190,25,.53,.186,1.46],
+ ['峡口行舟',-1420,3.1,-359,39,1.566,.211,1.51],
+ ['三人牵纤',-1420.6,1.96,-363.6,8.78,.72,.147,1.49],
+ ['洞庭楼影',-93,4.21,366,45,1.26,.194,1.5],
+ ['京口帆樯',2351,4.05,-899,46,2.66,.179,1.45],
+ ['长江全境',0,0,0,4900,0,1.570796,1.04]
+];
+const vs=`#version 300 es
+precision highp float;
+layout(location=0) in vec3 pos;
+layout(location=1) in vec4 pigment;
+layout(location=2) in vec3 normal;
+layout(location=3) in vec4 shift;
+layout(location=4) in vec3 pose;
+uniform vec3 eye,fw,sx,sy;
+uniform vec2 proj;
+uniform float t;
+uniform int mat;
+out vec3 wp,tone,norm;
+out float dist;
+void main(){
+ vec3 p=pos*shift.w;
+ vec3 delta=shift.xyz;
+ float a=pose.x;
+ if(pose.y==1.){
+   float ph=t*1.256637+pose.z;
+   delta+=vec3(.52*cos(a)*sin(ph),.057*sin(2.*ph+.3),.35*sin(a)*sin(ph)+.1*cos(ph));
+   a+=.036*cos(ph);
+   p.y-=.021*sin(ph-.8)*p.z;
+ }else if(pose.y==2.)a+=.105*sin(t*1.26+pose.z);
+ float c=cos(a),s=sin(a);
+ wp=vec3(c*p.x-s*p.z,p.y,s*p.x+c*p.z)+delta;
+ norm=normal;
+ tone=pow(pigment.rgb,vec3(.45454545));
+ vec3 r=wp-eye;
+ dist=dot(r,fw);
+ gl_Position=vec4(dot(r,sx)*proj.x,dot(r,sy)*proj.y,1.000012*dist-.16,dist);
+}`;
+const fs=`#version 300 es
+precision highp float;
+in vec3 wp,tone,norm;
+in float dist;
+uniform float t,night,radius;
+uniform int mat;
+uniform vec3 eye;
+uniform sampler2D shade;
+out vec4 frag;
+float hash(vec2 p){
+ vec3 q=fract(vec3(p.xyx)*vec3(.123,.147,.165));q+=dot(q,q.zxy+26.4);return fract((q.x+q.y)*q.z);
+}
+float waves(vec2 p){
+ vec2 q=floor(p),a=smoothstep(vec2(0.),vec2(1.),fract(p));
+ return mix(mix(hash(q),hash(q+vec2(1,0)),a.x),mix(hash(q+vec2(0,1)),hash(q+1.),a.x),a.y);
+}
+float sunlit(vec3 p){
+ vec2 st=((p.xz+p.y*vec2(.653,-.43))-vec2(740.,-6.))/2048.+.5;
+ if(min(st.x,st.y)<0.||max(st.x,st.y)>1.)return 1.;
+ vec2 v=texture(shade,st).rg*255.;
+ return 1.-.72*smoothstep(.085,.25,(256.*v.x+v.y)/900.-1.-p.y);
+}
+void main(){
+ vec3 dir=normalize(wp-eye);
+ vec3 N=mat==0?normalize(norm):normalize(cross(dFdx(wp),dFdy(wp)));
+ if(dot(N,dir)>0.)N=-N;
+ float S=sunlit(wp+.047*N);
+ vec3 c=tone;
+ if(mat==1){
+   vec2 p=wp.xz*mat2(.96,.28,-.28,.96);
+   float a=waves(p*vec2(4.,1.4)+t*.57),b=waves(p*vec2(8.,2.2)-vec2(t*.36,t*.6));
+   c=mix(vec3(.305,.34,.348),vec3(.717,.72,.711),.72*S+.28*b);
+   float path=exp(-6.*abs(dir.z+.03));
+   float glint=smoothstep(.64,.86,(a+b)*.5);
+   c=mix(c,vec3(.014,.138,.255),night*.92);
+   c+=mix(vec3(.92,.801,.46),vec3(.48,.74,1.),night)*S*((.31+path)*glint+.164*path+.15*(a+b-.85));
+ }else{
+   float d=max(0.,dot(N,normalize(vec3(-.653,1.,.43))));
+   d=mat==0?d:mix(d,smoothstep(.2,.48,d),.34);
+   c*=vec3(.553,.658,.76)*(.86+.341*max(0.,N.y))+S*vec3(.631,.525,.335)*d;
+   c=mix(c,c*vec3(.175,.311,.534)+vec3(.013,.033,.051),night);
+   if(mat==3||mat==4)c+=vec3(1.12,.526,.142)*night*(.94+.061*sin(wp.x+2.*t));
+ }
+ float value=dot(c,vec3(.292,.608,.1));
+ if(mat==0 && radius<1100.){
+   float u=dot(wp.xz,vec2(.88,.475)),v=dot(wp.xz,vec2(-.475,.88));
+   float rib=u+.58*wp.y+.16*v+1.3*waves(vec2(.24*u,.11*v));
+   float brush=waves(vec2(.66*rib,.18*v-.3*wp.y)), fiber=waves(vec2(2.62*rib,.23*v-.26*wp.y));
+   float moss=smoothstep(.52,.74,waves(wp.xz*.159))*smoothstep(.49,.86,waves(wp.xz*.97));
+   value*=1.+smoothstep(.12,1.86,wp.y)*(.29*(brush-.51)-.25*smoothstep(.52,.81,fiber)*brush-.47*moss);
+ }
+ vec3 ink=mix(vec3(.064,.066,.066),vec3(.998,.911,.772),min(1.,value*1.032+.015));
+ if(mat==1)ink-=vec3(.042,.012,-.016);
+ if(mat==1&&radius>1100.)ink=vec3(.18,.231,.237);
+ vec3 nocturne=mix(c,vec3(value),.38)*1.12+vec3(.041,.04,.058);
+ c=mix(ink, nocturne, night);
+ if(radius>1100. && mat==0){
+    float relief=clamp(.85-.009*wp.y+.45*(N.x-N.z),0.,1.);
+    c=mix(vec3(.22,.218,.209),vec3(.964,.923,.838),relief)*(1.-.64*night);
+ }
+ float fog=radius>1100.?0.:.064*smoothstep(0.,radius*1.4,dist)+.47*smoothstep(radius*.89,radius+143.,dist)+.49*smoothstep(radius+82.,radius+354.,dist);
+ vec3 air=mix(vec3(.979,.904,.779),vec3(.179,.21,.263),night);
+ float grain=.034*(hash(gl_FragCoord.xy)-.5)+.024*(waves(gl_FragCoord.xy*vec2(.13,.3))-.5);
+ frag=vec4(mix(c,air,clamp(fog,0.,1.))+grain,1.);
+}`;
+const skyV=`#version 300 es
+out vec2 uv;
+void main(){uv=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(uv*2.-1.,0.,1.);}`;
+const skyF=`#version 300 es
+precision highp float;
+in vec2 uv;
+uniform vec2 sky;
+uniform float night,radius;
+out vec4 frag;
+void main(){
+ vec2 v=uv;
+ vec2 a=(v-vec2(.62,sky.y+.105))*vec2(sky.x,1.);
+ float r=length(a);
+ float f=smoothstep(sky.y-.13,sky.y+.42,v.y);
+ vec3 day=mix(vec3(.969,.934,.836),vec3(.716,.693,.601),f);
+ vec3 moon=mix(vec3(.177,.208,.259),vec3(.049,.068,.114),f);
+ vec3 c=mix(day,moon,night);
+ c+=mix(vec3(.31,.24,.16),vec3(.43,.69,1.),night)*(.37*exp(-r*10.)+1.42*(1.-smoothstep(.036,.039,r)));
+ if(radius>1100.)c=mix(vec3(.283,.261,.229),vec3(.061,.122,.151),night);
+ frag=vec4(c,1.);
+}`;
+let land,sky,cam,batches=[],running=false,dark=0,time=0,stamp=0,t=0,auto=false,night=0,handle=0,last=0;
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),L=(p,k)=>g.getUniformLocation(p,k);
+function link(v,f){
+ const p=g.createProgram();
+ for(let [str,type] of [[v,g.VERTEX_SHADER],[f,g.FRAGMENT_SHADER]]){
+  let s=g.createShader(type);g.shaderSource(s,str);g.compileShader(s);
+  if(!g.getShaderParameter(s,g.COMPILE_STATUS))throw Error(g.getShaderInfoLog(s));
+  g.attachShader(p,s)
+ }
+ g.linkProgram(p);if(!g.getProgramParameter(p,g.LINK_STATUS))throw Error(g.getProgramInfoLog(p));return p
+}
+async function unpack(){
+ let img=new Image();img.src='data:image/png;base64,@SHADE@';await img.decode();
+ g.activeTexture(g.TEXTURE0);
+ g.bindTexture(g.TEXTURE_2D,g.createTexture());
+ g.pixelStorei(g.UNPACK_COLORSPACE_CONVERSION_WEBGL,g.NONE);
+ g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,img);
+ for(let k of [g.TEXTURE_MAG_FILTER,g.TEXTURE_MIN_FILTER])g.texParameteri(g.TEXTURE_2D,k,g.LINEAR);
+ const val='@MODEL@';
+ let b=atob(val),buf=new Uint8Array(b.length);
+ for(let i=0;i<b.length;i++)buf[i]=b.charCodeAt(i);
+ b=null;
+ let bytes=await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+ let d=new DataView(bytes);let size=d.getUint32(12,true);
+ let doc=JSON.parse(new TextDecoder().decode(new Uint8Array(bytes,20,size)));
+ const lists=doc.meshes.map(()=>[]);
+ let boats=0;
+ for(let node of doc.nodes){
+  if(node.mesh==null)continue;
+  let kind=(node.name.startsWith('boat')||node.name.startsWith('ship'))?1:node.name.startsWith('guest')?2:0;
+  let [x,y,z]=node.translation||[0,0,0];let a=node.rotation?-2*Math.atan2(node.rotation[1],node.rotation[3]):0;
+  let phase=kind===1?(boats++)*2.386:lists[node.mesh].length*3.7;
+  if(kind===1){
+    a-=.036*Math.cos(phase);
+    x-=.52*Math.cos(a)*Math.sin(phase);z-=.35*Math.sin(a)*Math.sin(phase)+.1*Math.cos(phase);y=0
+  }
+  lists[node.mesh].push([x,y,z,node.scale?node.scale[0]:1,a,kind,phase])
+ }
+ function arr(i){
+  const a=doc.accessors[i],v=doc.bufferViews[a.bufferView],C=a.componentType===5126?Float32Array:a.componentType===5125?Uint32Array:Uint16Array;
+  return new C(bytes,28+size+v.byteOffset,v.byteLength/C.BYTES_PER_ELEMENT)
+ }
+ const cache=new Map();
+ function buffer(type,data,mode=g.STATIC_DRAW){
+  let o=g.createBuffer();g.bindBuffer(type,o);g.bufferData(type,data,mode);return o
+ }
+ function attr(ix,n,id){
+  if(id==null)return;
+  if(!cache.has(id))cache.set(id,buffer(g.ARRAY_BUFFER,arr(id)));
+  g.bindBuffer(g.ARRAY_BUFFER,cache.get(id));g.enableVertexAttribArray(ix);
+  g.vertexAttribPointer(ix,n,doc.accessors[id].componentType,ix===1,0,0)
+ }
+ for(let [index,mesh] of doc.meshes.entries()){
+  for(let p of mesh.primitives){
+   const vao=g.createVertexArray();g.bindVertexArray(vao);
+   attr(0,3,p.attributes.POSITION);attr(1,4,p.attributes.COLOR_0);attr(2,3,p.attributes.NORMAL);
+   let ref=lists[index],set=new Float32Array(ref.flat());
+   let instances=buffer(g.ARRAY_BUFFER,set,g.DYNAMIC_DRAW);
+   for(let i=3;i<=4;i++){
+    g.enableVertexAttribArray(i);g.vertexAttribPointer(i,i===3?4:3,g.FLOAT,false,28,(i-3)*16);g.vertexAttribDivisor(i,1)
+   }
+   let ids=arr(p.indices),ranges=[];
+   if(index===0){
+    const cells=new Map(),pos=arr(p.attributes.POSITION);
+    for(let j=0;j<ids.length;j+=3){
+     let k=ids[j]*3;
+     const x=Math.floor(pos[k]/80),z=Math.floor(pos[k+2]/80),key=x+100*z;
+     if(!cells.has(key))cells.set(key,{x:x*80+40,z:z*80+40,ids:[]});
+     cells.get(key).ids.push(ids[j],ids[j+1],ids[j+2])
+    }
+    ids=new Uint32Array(ids.length);let offset=0;
+    for(let cell of cells.values()){
+     ids.set(cell.ids,offset);
+     ranges.push([cell.x,cell.z,offset*4,cell.ids.length]);
+     offset+=cell.ids.length
+    }
+   }
+   buffer(g.ELEMENT_ARRAY_BUFFER,ids);
+   batches.push({vao,index,material:p.material,ranges,instances,set,ref,count:ids.length,type:ids.BYTES_PER_ELEMENT===4?g.UNSIGNED_INT:g.UNSIGNED_SHORT})
+  }
+ }
+ g.bindVertexArray(null);
+}
+// Each label is projected from the same river grid as the model.
+const waypoints=[
+ ['宜宾',-3351,635,0,''],['重庆',-2600,281,32,'south wide'],['三峡',-1420,-359,76,''],
+ ['宜昌',-788,-217,95,'south extra'],['荆州',-418,-43,108,'extra'],
+ ['岳阳',-93,366,131,'south'],['武汉',373,-153,158,'wide'],['九江',1077,190,190,'south wide'],
+ ['安庆',1435,-132,207,'extra'],['南京',2080,-844,232,'south'],['镇江',2351,-899,244,'wide'],
+ ['南通',2869,-774,262,'south extra'],['入海口',3500,-437,295,'']
+];
+let chart=false;
+function landmarks(){
+ const root=$('#ports');
+ root.hidden=!chart;
+ if(!chart)return;
+ const scale=Math.min(innerHeight,innerWidth/1.74)*1.04/4900;
+ if(!root.childElementCount){
+  for(const [name,X,Z,at,kind] of waypoints){
+    const e=document.createElement('button');e.textContent=name;e.className=kind;
+    e.onclick=()=>{e.blur();pause();travel(at);$('#scene').textContent=name+' · 继续顺流';};
+    root.appendChild(e)
+  }
+ }
+ Array.from(root.children).forEach((e,i)=>{
+    e.style.left=(innerWidth*.5+waypoints[i][1]*scale)+'px';
+    e.style.top=(innerHeight*.5+waypoints[i][2]*scale)+'px';
+ })
+}
+function draw(){
+ const [x,y,z,d,a,b,f]=cam,h=canvas.height,w=canvas.width;
+ const asp=w/h;
+ const lens=d>1100?f*Math.min(1,asp/1.74):f*Math.min(1,Math.max(.49,asp/1.95));
+ const sa=Math.sin(a),ca=Math.cos(a),sb=Math.sin(b),cb=Math.cos(b);
+ const fx=-sa*cb,fy=-sb,fz=-ca*cb;
+ let ex=x-d*fx,ey=y-d*fy,ez=z-d*fz;
+ const reach=d>1100?8900:d+358;
+ const sx=asp/(2*lens),sy=.5/lens;
+ function visible(X,Y,Z,r){
+   let X0=X-ex,Y0=Y-ey,Z0=Z-ez;
+   let u=fx*X0+fy*Y0+fz*Z0;
+   if(u< -r||u>reach+r)return false;
+   return Math.abs(ca*X0-sa*Z0)<sx*u+(1+sx)*r && Math.abs(-sa*sb*X0+cb*Y0-ca*sb*Z0)<sy*u+(1+sy)*r
+ }
+ g.viewport(0,0,w,h);g.clear(g.DEPTH_BUFFER_BIT);
+ g.disable(g.DEPTH_TEST);g.useProgram(sky);g.bindVertexArray(null);
+ g.uniform2f(L(sky,'sky'),asp,.5+lens*Math.tan(b));
+ g.uniform1f(L(sky,'night'),night);g.uniform1f(L(sky,'radius'),d);
+ g.drawArrays(g.TRIANGLES,0,3);
+ g.enable(g.DEPTH_TEST);g.useProgram(land);
+ g.uniform3f(L(land,'eye'),ex,ey,ez);g.uniform3f(L(land,'fw'),fx,fy,fz);
+ g.uniform3f(L(land,'sx'),ca,0,-sa);g.uniform3f(L(land,'sy'),-sa*sb,cb,-ca*sb);
+ g.uniform2f(L(land,'proj'),1/sx,1/sy);
+ g.uniform1f(L(land,'t'),time);g.uniform1f(L(land,'night'),night);g.uniform1f(L(land,'radius'),d);
+ const uniform=L(land,'mat');
+ for(let item of batches){
+   g.bindVertexArray(item.vao);g.uniform1i(uniform,item.material);
+   if(d>1100&&item.index!==0)continue;
+   if(item.index===0){
+     for(let [xx,zz,offset,n] of item.ranges){
+       if(visible(xx,22,zz,83))g.drawElementsInstanced(g.TRIANGLES,n,g.UNSIGNED_INT,offset,1)
+     }
+     continue
+   }
+   let n=0;
+   if(item.ref.length>1){
+    for(let row of item.ref){
+      let [X,Y,Z,s]=row;
+      if(!visible(X,Y,Z,12*s)||d>1100&&item.ref.length>10)continue;
+      if((X-ex)**2+(Z-ez)**2>(d+295)**2&&item.ref.length>48)continue;
+      item.set.set(row,n*7);n++
+    }
+    if(!n)continue;
+    g.bindBuffer(g.ARRAY_BUFFER,item.instances);
+    g.bufferSubData(g.ARRAY_BUFFER,0,item.set,0,n*7)
+   }else n=1;
+   g.drawElementsInstanced(g.TRIANGLES,item.count,item.type,0,n)
+ }
+}
+function active(k){document.querySelectorAll('nav button').forEach((e,i)=>e.classList.toggle('on',k===i))}
+function reset(j){
+ pause();chart=j===5;landmarks();active(j);cam=stops[j].slice(1);
+ $('#scene').textContent=stops[j][0];t=0;progress();auto=false
+}
+function progress(){
+ $('time').textContent=Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')+' / 5:00';
+ $('input').value=t
+}
+function travel(u){
+ if(chart){chart=false;landmarks()}
+ t=clamp(u,0,300);
+ const k=Math.min(1199,Math.floor(t*4));
+ cam=series[k].map((v,j)=>v+(series[k+1][j]-v)*(t*4-k));
+ cam.push(1.56);progress();
+ if(!auto){active(-1);$('#scene').textContent='江上行旅';auto=true}
+}
+function pause(){running=false;$('#go b').textContent='▶'}
+function play(){
+ if(running){pause();return}
+ if(t>=300||!auto)travel(0);
+ $('#scene').textContent='江上行旅';running=true;$('#go b').textContent='Ⅱ';stamp=performance.now()
+}
+function free(){pause();chart=false;landmarks();active(-1);$('#scene').textContent='自由观景';auto=false}
+let overview=null;
+function animate(ms){
+ if(!document.hidden && ms-last>=28){
+   if(!running && cam[3]>1100 && Math.abs(dark-night)<.006){
+     const key=cam.join(',')+' '+dark+' '+canvas.width+' '+canvas.height;
+     if(key===overview){handle=requestAnimationFrame(animate);return}
+     overview=key
+   }else overview=null;
+   const dt=Math.min(.2,(ms-last)*.001);
+   time+=dt;night=night+(dark-night)*Math.min(1,dt*5);
+   if(running){
+      travel(t+Math.min(.3,Math.max(0,ms-stamp)*.001));stamp=ms;
+      if(t>=300)pause()
+   }
+   last=ms;draw()
+ }
+ handle=requestAnimationFrame(animate)
+}
+function ui(){
+ const show=()=>{$('#reveal').hidden=!$('#reveal').hidden;$('header').hidden=$('footer').hidden=!$('#reveal').hidden};
+ $('#hide').onclick=$('#reveal').onclick=canvas.ondblclick=show;
+ $('#info').onclick=()=>{pause();$('dialog').showModal()};
+ $('#go').onclick=play;
+ $('input').oninput=e=>{pause();travel(+e.target.value)};
+ $('#light').onclick=()=>{dark=1-dark;$('#light').textContent=dark?'日景':'月夜'};
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+ document.querySelectorAll('nav button').forEach((b,i)=>b.onclick=()=>reset(i));
+ window.onkeydown=e=>{
+  if($('dialog').open)return;
+  if(e.code==='Space'){e.preventDefault();if(!e.repeat)play()}
+  if(e.code==='KeyH')show();
+  if(e.code==='KeyN')$('#light').click();
+  if(/^[1-6]$/.test(e.key))reset(+e.key-1)
+ };
+ function zoom(k){free();cam[3]=clamp(cam[3]*k,5,6500)}
+ canvas.onwheel=e=>{e.preventDefault();zoom(Math.exp(clamp(e.deltaY,-170,170)*.0014))};
+ const touches=new Map();
+ canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);free();touches.set(e.pointerId,[e.clientX,e.clientY])};
+ canvas.oncontextmenu=e=>e.preventDefault();
+ canvas.onpointermove=e=>{
+  if(!touches.has(e.pointerId))return;
+  const [u,v]=touches.get(e.pointerId),dx=e.clientX-u,dy=e.clientY-v;
+  touches.set(e.pointerId,[e.clientX,e.clientY]);
+  if(touches.size>1){
+   const [idx,[x,y]]=[...touches].find(([i])=>i!==e.pointerId);
+   zoom(Math.max(1,Math.hypot(x-u,y-v))/Math.max(1,Math.hypot(x-e.clientX,y-e.clientY)));return
+  }
+  if(e.shiftKey||e.buttons===2){
+   let a=cam[4],c=Math.cos(a),s=Math.sin(a),q=cam[3]/innerHeight/cam[6];
+   cam[0]=clamp(cam[0]-q*(dx*c+dy*s),-3850,3850);
+   cam[2]=clamp(cam[2]+q*(dx*s-dy*c),-1200,1200)
+  }else{cam[4]-=dx*.0045;cam[5]=clamp(cam[5]+dy*.0037,.045,Math.PI/2)}
+ };
+ canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>touches.delete(e.pointerId);
+ window.onresize=()=>{landmarks();let d=Math.min(devicePixelRatio,2100/innerWidth,1320/innerHeight);canvas.width=innerWidth*d;canvas.height=innerHeight*d};
+ window.onresize()
+}
+async function init(){
+ if(!g)throw Error('WebGL 2');
+ land=link(vs,fs);sky=link(skyV,skyF);
+ await unpack();ui();reset(0);draw();
+ const err=g.getError();if(err)throw Error(err);
+ $('#poster').hidden=true;$('#ready').hidden=true;$('footer').hidden=false;
+ document.body.dataset.loaded='yes';requestAnimationFrame(animate)
+}
+init().catch(e=>{console.error(e);$('#ready b').textContent='请用支持 WebGL 2 和 gzip 解压的新版浏览器查看'});
+</script>
+</html>
